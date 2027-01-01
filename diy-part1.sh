@@ -469,3 +469,35 @@ if [ ! -f "package/feeds/packages/geo2txt/Makefile" ] && [ ! -f "package/feeds/l
   fi
 fi
 # <<< ponwrt-builder: geo2txt <<<
+
+# >>> ponwrt-builder: pkg-compat >>>
+# 第三方 LuCI 插件与其后端包的安装文件冲突处理（apk 不允许跨包覆盖同名文件）：
+# 1) luci-app-mosdns（sbwml v5）自带 /etc/init.d/mosdns 与 UCI 配置方案，配套的是同仓库带补丁的
+#    mosdns 包（只装二进制）；feeds 原版 mosdns 会安装自己的 /etc/init.d/mosdns，必然冲突。
+#    选中 luci-app-mosdns 时用 sbwml 的 mosdns 包替换 feeds 中的原版。
+# 2) luci-app-tailscale（asvow）自带 /etc/config/tailscale 与 /etc/init.d/tailscale，
+#    按作者 README 从 feeds 的 tailscale Makefile 中删掉这两行的安装/注册规则。
+if [ -f "package/feeds/luci/luci-app-mosdns/Makefile" ]; then
+  _pb_mos_tmp="$(mktemp -d)/mosdns-repo"
+  if clone "https://github.com/sbwml/luci-app-mosdns" "$_pb_mos_tmp" "v5" && [ -f "$_pb_mos_tmp/mosdns/Makefile" ]; then
+    for _pb_md in $(find feeds -maxdepth 3 -type d -name mosdns 2>/dev/null); do
+      if grep -q '^PKG_NAME:=mosdns$' "$_pb_md/Makefile" 2>/dev/null; then
+        rm -rf "$_pb_md"
+        cp -r "$_pb_mos_tmp/mosdns" "$_pb_md"
+        echo "✅ 替换 feed mosdns -> sbwml 补丁版 ($_pb_md)"
+      fi
+    done
+  else
+    echo "::warning::sbwml mosdns 包拉取失败，luci-app-mosdns 打包/运行可能异常"
+  fi
+fi
+
+if [ -f "package/feeds/luci/luci-app-tailscale/Makefile" ]; then
+  for _pb_ts in $(find feeds -maxdepth 4 -type f -path '*/tailscale/Makefile' 2>/dev/null); do
+    if grep -q '^PKG_NAME:=tailscale$' "$_pb_ts" 2>/dev/null; then
+      sed -i '/\/etc\/init\.d\/tailscale/d;/\/etc\/config\/tailscale/d;' "$_pb_ts"
+      echo "✅ 已从 $_pb_ts 去除 tailscale 自带 init/config 安装规则"
+    fi
+  done
+fi
+# <<< ponwrt-builder: pkg-compat <<<
