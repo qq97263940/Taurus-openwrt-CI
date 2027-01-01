@@ -452,3 +452,20 @@ if grep -q "^CONFIG_PACKAGE_luci-app-store=y" "$SCRIPT_DIR/configs/plugins-all.c
   fi
 fi
 # <<< ponwrt-builder: istore <<<
+
+# >>> ponwrt-builder: geo2txt >>>
+# luci-app-mosdns（sbwml/luci-app-mosdns v5）的 LUCI_DEPENDS 含 +geo2txt，而 geo2txt 只存在于
+# 同一仓库的 geo2txt/ 子目录，未一起注入会导致镜像打包阶段 apk 报 "geo2txt (no such package)"。
+# 这里按需补注入（纯 C 小工具，无额外依赖）。
+if [ ! -f "package/feeds/packages/geo2txt/Makefile" ] && [ ! -f "package/feeds/luci/geo2txt/Makefile" ]; then
+  if [ -f "package/feeds/luci/luci-app-mosdns/Makefile" ] \
+     || grep -q "^CONFIG_PACKAGE_luci-app-mosdns=y" configs/*.config .config 2>/dev/null; then
+    _pb_g2t="$(mktemp -d)/geo2txt-repo"
+    if clone "https://github.com/sbwml/luci-app-mosdns" "$_pb_g2t" "v5" && [ -f "$_pb_g2t/geo2txt/Makefile" ]; then
+      inject_packages_pkg "$_pb_g2t/geo2txt" "geo2txt" "utils"
+    else
+      echo "::warning::geo2txt 注入失败，luci-app-mosdns 打包阶段可能缺少依赖"
+    fi
+  fi
+fi
+# <<< ponwrt-builder: geo2txt <<<
