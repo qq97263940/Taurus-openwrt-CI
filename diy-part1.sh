@@ -347,3 +347,21 @@ case " $ENABLED " in
 esac
 
 echo "diy-part1.sh 完成"
+
+# >>> ponwrt-builder: istore >>>
+# iStore 应用商店（linkease/istore）：仅当 configs/plugins-all.config 选中 luci-app-store 时注入源码树。
+# 由 PonWrt Builder 自动追加；取消勾选 iStore 后本段会自动跳过，可保留。
+if grep -q "^CONFIG_PACKAGE_luci-app-store=y" "$SCRIPT_DIR/configs/plugins-all.config" 2>/dev/null; then
+  if [ ! -f "package/feeds/luci/luci-app-store/Makefile" ]; then
+    istore_tmp="$(mktemp -d)/istore"
+    if clone "https://github.com/linkease/istore" "$istore_tmp" "main" || clone "https://github.com/linkease/istore" "$istore_tmp" "master"; then
+      for p in luci-app-store luci-lib-taskd luci-lib-xterm; do
+        [ -f "$istore_tmp/luci/$p/Makefile" ] && inject_luci_pkg "$istore_tmp/luci/$p" "$p" "feeds/luci/istore-suite"
+      done
+      [ -f "$istore_tmp/luci/taskd/Makefile" ] && inject_packages_pkg "$istore_tmp/luci/taskd" "taskd" "utils"
+    else
+      echo "::warning::iStore 源码拉取失败，固件将不含 iStore"
+    fi
+  fi
+fi
+# <<< ponwrt-builder: istore <<<
