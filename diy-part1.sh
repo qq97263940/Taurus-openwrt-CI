@@ -192,6 +192,93 @@ else
 fi
 
 # ================================================================
+
+# >>> ponwrt-builder: extra-ci-plugins >>>
+# 本段由 PonWrt Builder 自动维护：独立于 PLUGINS 表与插件档位，
+# 即使 plugins=none 也会在「模式分流」之前执行，确保所选主题/外部插件源码被注入。
+if [ ! -f "package/feeds/luci/luci-theme-aurora/Makefile" ] && ! pkg_present "luci-theme-aurora"; then
+  _pb_tmp="$(mktemp -d)/luci-theme-aurora"
+  if clone "https://github.com/eamonxg/luci-theme-aurora" "$_pb_tmp" "master"; then
+    _pb_src=""
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/luci-theme-aurora/Makefile" ] && _pb_src="$_pb_tmp/luci-theme-aurora"
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/Makefile" ] && _pb_src="$_pb_tmp"
+    if [ -n "$_pb_src" ]; then inject_luci_pkg "$_pb_src" "luci-theme-aurora"; else echo "::warning::luci-theme-aurora 未找到 Makefile，跳过"; fi
+  else
+    echo "::warning::luci-theme-aurora 源码拉取失败，跳过"
+  fi
+fi
+if [ ! -f "package/feeds/luci/luci-app-mosdns/Makefile" ] && ! pkg_present "luci-app-mosdns"; then
+  _pb_tmp="$(mktemp -d)/luci-app-mosdns"
+  if clone "https://github.com/sbwml/luci-app-mosdns" "$_pb_tmp" "v5"; then
+    _pb_src=""
+    [ -f "$_pb_tmp/luci-app-mosdns/Makefile" ] && _pb_src="$_pb_tmp/luci-app-mosdns"
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/luci-app-mosdns/Makefile" ] && _pb_src="$_pb_tmp/luci-app-mosdns"
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/Makefile" ] && _pb_src="$_pb_tmp"
+    if [ -n "$_pb_src" ]; then inject_luci_pkg "$_pb_src" "luci-app-mosdns"; else echo "::warning::luci-app-mosdns 未找到 Makefile，跳过"; fi
+  else
+    echo "::warning::luci-app-mosdns 源码拉取失败，跳过"
+  fi
+fi
+if [ ! -f "package/feeds/luci/luci-app-tailscale/Makefile" ] && ! pkg_present "luci-app-tailscale"; then
+  _pb_tmp="$(mktemp -d)/luci-app-tailscale"
+  if clone "https://github.com/asvow/luci-app-tailscale" "$_pb_tmp" "main"; then
+    _pb_src=""
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/luci-app-tailscale/Makefile" ] && _pb_src="$_pb_tmp/luci-app-tailscale"
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/Makefile" ] && _pb_src="$_pb_tmp"
+    if [ -n "$_pb_src" ]; then inject_luci_pkg "$_pb_src" "luci-app-tailscale"; else echo "::warning::luci-app-tailscale 未找到 Makefile，跳过"; fi
+  else
+    echo "::warning::luci-app-tailscale 源码拉取失败，跳过"
+  fi
+fi
+if [ ! -f "package/feeds/luci/luci-app-ddns-go/Makefile" ] && ! pkg_present "luci-app-ddns-go"; then
+  _pb_tmp="$(mktemp -d)/luci-app-ddns-go"
+  if clone "https://github.com/xxosdev/luci-app-ddns-go" "$_pb_tmp" "main"; then
+    _pb_src=""
+    [ -f "$_pb_tmp/luci-app-ddns-go/Makefile" ] && _pb_src="$_pb_tmp/luci-app-ddns-go"
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/luci-app-ddns-go/Makefile" ] && _pb_src="$_pb_tmp/luci-app-ddns-go"
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/Makefile" ] && _pb_src="$_pb_tmp"
+    if [ -n "$_pb_src" ]; then inject_luci_pkg "$_pb_src" "luci-app-ddns-go"; else echo "::warning::luci-app-ddns-go 未找到 Makefile，跳过"; fi
+  else
+    echo "::warning::luci-app-ddns-go 源码拉取失败，跳过"
+  fi
+fi
+if [ ! -f "package/feeds/luci/luci-app-watchdog/Makefile" ] && ! pkg_present "luci-app-watchdog"; then
+  _pb_tmp="$(mktemp -d)/luci-app-watchdog"
+  if clone "https://github.com/sirpdboy/luci-app-watchdog" "$_pb_tmp" "main"; then
+    _pb_src=""
+    [ -f "$_pb_tmp/luci-app-watchdog/Makefile" ] && _pb_src="$_pb_tmp/luci-app-watchdog"
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/luci-app-watchdog/Makefile" ] && _pb_src="$_pb_tmp/luci-app-watchdog"
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/Makefile" ] && _pb_src="$_pb_tmp"
+    if [ -n "$_pb_src" ]; then inject_luci_pkg "$_pb_src" "luci-app-watchdog"; else echo "::warning::luci-app-watchdog 未找到 Makefile，跳过"; fi
+  else
+    echo "::warning::luci-app-watchdog 源码拉取失败，跳过"
+  fi
+fi
+if [ ! -f "package/feeds/luci/luci-app-taskplan/Makefile" ] && ! pkg_present "luci-app-taskplan"; then
+  _pb_tmp="$(mktemp -d)/luci-app-taskplan"
+  if clone "https://github.com/sirpdboy/luci-app-taskplan" "$_pb_tmp" "main"; then
+    _pb_src=""
+    [ -f "$_pb_tmp/luci-app-taskplan/Makefile" ] && _pb_src="$_pb_tmp/luci-app-taskplan"
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/luci-app-taskplan/Makefile" ] && _pb_src="$_pb_tmp/luci-app-taskplan"
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/Makefile" ] && _pb_src="$_pb_tmp"
+    if [ -n "$_pb_src" ]; then inject_luci_pkg "$_pb_src" "luci-app-taskplan"; else echo "::warning::luci-app-taskplan 未找到 Makefile，跳过"; fi
+  else
+    echo "::warning::luci-app-taskplan 源码拉取失败，跳过"
+  fi
+fi
+if [ ! -f "package/feeds/luci/luci-app-owq-wol/Makefile" ] && ! pkg_present "luci-app-owq-wol"; then
+  _pb_tmp="$(mktemp -d)/luci-app-owq-wol"
+  if clone "https://github.com/isalikai/luci-app-owq-wol" "$_pb_tmp" "main"; then
+    _pb_src=""
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/luci-app-owq-wol/Makefile" ] && _pb_src="$_pb_tmp/luci-app-owq-wol"
+    [ -z "$_pb_src" ] && [ -f "$_pb_tmp/Makefile" ] && _pb_src="$_pb_tmp"
+    if [ -n "$_pb_src" ]; then inject_luci_pkg "$_pb_src" "luci-app-owq-wol"; else echo "::warning::luci-app-owq-wol 未找到 Makefile，跳过"; fi
+  else
+    echo "::warning::luci-app-owq-wol 源码拉取失败，跳过"
+  fi
+fi
+# <<< ponwrt-builder: extra-ci-plugins <<<
+
 # 第三部分：模式分流
 # ================================================================
 if [ "$MODE" = "none" ] || [ -z "$MODE" ]; then
